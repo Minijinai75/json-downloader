@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 轉換下載器</title>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: rgba(30, 41, 59, 0.7);
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin: 2rem 0;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: monospace;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        textarea {
+            height: 250px;
+            resize: vertical;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        #statusMessage {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 手機版優化 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+                width: 95%;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            textarea {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>JSON 轉換下載器</h1>
+        <p class="subtitle">專為手機用戶設計<br>貼上 AI 生成的 JSON 內容，一鍵檢查並下載</p>
+
+        <div class="form-group">
+            <label for="filename">檔案名稱</label>
+            <input type="text" id="filename" placeholder="例如: data (不需填寫副檔名)" value="data">
+        </div>
+
+        <div class="form-group">
+            <label for="jsonContent">貼上 JSON 內容</label>
+            <textarea id="jsonContent" placeholder='{
+  "name": "Antigravity",
+  "task": "Helper"
+}'></textarea>
+        </div>
+
+        <button class="btn" id="downloadBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            檢查格式並下載 JSON
+        </button>
+
+        <div id="statusMessage"></div>
+    </div>
+
+    <script>
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            const filenameInput = document.getElementById('filename').value.trim();
+            const jsonContent = document.getElementById('jsonContent').value.trim();
+            const statusMessage = document.getElementById('statusMessage');
+
+            // 隱藏並重置訊息框
+            statusMessage.style.display = 'none';
+            statusMessage.className = '';
+
+            // 檢查是否為空
+            if (!jsonContent) {
+                showStatus('⚠️ 請先貼上 JSON 內容！', 'error');
+                return;
+            }
+
+            let parsedJson;
+            // 嘗試解析 JSON，確認格式是否有誤
+            try {
+                parsedJson = JSON.parse(jsonContent);
+            } catch (e) {
+                showStatus('❌ JSON 格式錯誤，請檢查內容是否正確！<br><small style="color: #f87171;">錯誤細節: ' + e.message + '</small>', 'error');
+                return;
+            }
+
+            // 格式化 JSON，讓下載的檔案排版整齊 (縮排 2 格)
+            const formattedJson = JSON.stringify(parsedJson, null, 2);
+
+            // 準備檔名 (確保有 .json 副檔名)
+            let finalFilename = filenameInput || 'download';
+            if (!finalFilename.toLowerCase().endsWith('.json')) {
+                finalFilename += '.json';
+            }
+
+            // 建立 Blob 與下載連結
+            const blob = new Blob([formattedJson], { type: 'application/json' });
+            
+            // 處理下載邏輯
+            try {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = finalFilename;
+                
+                // 必須將 a 標籤加入 DOM 才能在某些手機瀏覽器上觸發下載
+                document.body.appendChild(a);
+                a.click();
+                
+                // 清理
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                // 顯示成功訊息
+                showStatus('✅ 下載成功！檔案已儲存。', 'success');
+            } catch (error) {
+                showStatus('❌ 下載失敗，您的瀏覽器可能不支援此功能。', 'error');
+            }
+        });
+
+        function showStatus(message, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.innerHTML = message;
+            statusMessage.className = type === 'error' ? 'status-error' : 'status-success';
+            statusMessage.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
